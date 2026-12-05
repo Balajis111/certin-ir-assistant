@@ -1,0 +1,107 @@
+# Incident Report: {{ inc.title }}
+
+> Internal · Confidential · {{ disclaimer }}
+
+| Field | Value |
+|---|---|
+| Incident ID | {{ inc.id }} |
+| Organisation | {{ inc.organisation|md }} |
+| Analyst | {{ inc.analyst_name|md }} |
+| Priority | {{ severity.priority }} |
+| CERT-In | {{ reportability.verdict }} |
+| Generated | {{ generated_ist }} |
+
+## 1. Executive Summary
+
+{{ executive_summary }}
+
+## 2. Incident Details
+
+| Field | Value |
+|---|---|
+| Incident type | {{ type_label|md }} |
+| Occurrence time | {{ times.occurred or "Unknown" }} |
+| Detected / noticed | {{ times.detected }} |
+| Confirmed | {{ times.confirmed or "Not recorded" }} |
+| Business impact | {{ inc.business_impact }} |
+| Critical system | {{ inc.critical_system|capitalize }} {{ inc.critical_details|md }} |
+| Affected hosts ({{ inc.num_hosts }}) | {{ inc.affected_hosts|md }} |
+| Affected users | {{ inc.affected_users|md }} |
+| Affected system | {{ inc.sys_domain_url|md }} {{ inc.sys_ip|md }} {{ inc.sys_os|md }} |
+| Location | {{ inc.sys_location|md }} |
+| Symptoms | {{ inc.symptoms|join("; ")|md }} |
+| Description | {{ inc.description|md }} |
+
+_Times in IST (Asia/Kolkata). Entered in {{ times.entered_tz }}._
+
+## 3. Severity & Justification
+
+**{{ severity.label }}**
+
+{% for r in severity.reasons %}- {{ r }}
+{% endfor %}
+## 4. CERT-In Reportability & Deadline
+
+- **Verdict:** {{ reportability.verdict }}
+- **Reason:** {{ reportability.reason }}
+- **Clock starts (detected/noticed):** {{ deadline.detected_ist }}
+- **6-hour deadline:** {{ deadline.deadline_ist }} (at generation: {{ deadline.remaining_text }})
+- **Source:** {{ reportability.source }}
+
+## 5. Timeline (IST)
+
+{% if timeline %}| Time | Event |
+|---|---|
+{% for e in timeline %}{% if e.gap_before %}| … | _Gap of more than 2 hours: no recorded activity_ |
+{% endif %}| {{ e.time_ist }} | {{ e.event|md }} |
+{% endfor %}{% else %}_No timeline recorded._
+{% endif %}
+## 6. Indicators of Compromise (defanged)
+
+{% if iocs %}{% for g in iocs %}### {{ g.label }} ({{ g.entries|length }})
+
+| Value |
+|---|
+{% for v in g.entries %}| `{{ v }}` |
+{% endfor %}
+{% endfor %}IOC action recorded: {{ "Yes" if inc.iocs_blocked else "Not confirmed" }}
+{% else %}_No IOCs recorded._
+{% endif %}
+## 7. MITRE ATT&CK Mapping (suggested)
+
+{% if mitre %}| ID | Technique |
+|---|---|
+{% for m in mitre %}| [{{ m.id }}]({{ m.url }}) | {{ m.name }} |
+{% endfor %}{% else %}_No default mapping for this incident type._
+{% endif %}
+_{{ playbook_note }}_
+
+## 8. Containment, Eradication & Recovery
+{% for phase, key in [("Containment", "containment"), ("Eradication", "eradication"), ("Recovery", "recovery")] %}
+### {{ phase }}
+
+**Actions taken**
+
+{% set taken = inc[key ~ "_actions"] %}{% if taken %}{% for l in taken.splitlines() if l.strip() %}- {{ l }}
+{% endfor %}{% else %}_None recorded._
+{% endif %}
+**Playbook recommendations**
+
+{% for s in playbook[key] %}- {{ s }}
+{% endfor %}{% endfor %}
+## 9. Root Cause & Lessons Learned
+
+**Root cause:** {{ inc.root_cause or "Not yet determined" }}
+
+**Lessons learned:**
+
+{{ inc.lessons_learned or "Not yet recorded" }}
+{% if inc.notes %}
+**Notes:** {{ inc.notes }}
+{% endif %}{% if not quality.passed %}
+---
+
+**Report quality check: {{ quality.score }} passed.**
+
+{% for i in quality.issues %}- {{ i.message }}
+{% endfor %}{% endif %}

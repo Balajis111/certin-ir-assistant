@@ -1,0 +1,36 @@
+To: {{ certin.email_to }}
+Subject: {{ certin.email_subject }}
+
+Dear CERT-In Incident Response Team,
+
+We are reporting a cyber security incident {% if reportability.mandatory %}under Direction (ii) of CERT-In Directions No. 20(3)/2022-CERT-In dated 28 April 2022 (Annexure I item ({{ reportability.item.id }}): {{ reportability.item.text }}){% else %}on a voluntary basis{% endif %}.
+
+Reporting organisation: {{ inc.organisation }}
+Incident type:          {{ type_label }}
+Detected / noticed:     {{ deadline.detected_ist }}
+Occurred (if known):    {{ times.occurred or "Under investigation" }}
+Affected hosts:         {{ inc.num_hosts }} ({{ severity.host_band }})
+Critical system:        {{ inc.critical_system|capitalize or "Not stated" }}
+
+Brief description:
+{{ inc.description or "Details to follow." }}
+
+Actions taken so far:
+{% for label, text in certin.actions %}- {{ label }}: {{ text }}
+{% else %}- None recorded yet
+{% endfor %}
+Indicators of compromise (defanged):
+{% for g in iocs %}- {{ g.label }}: {{ g.entries|join(", ") }}
+{% else %}- None identified yet
+{% endfor %}
+The completed incident reporting form is included below / attached. Logs relevant to the incident are preserved and can be provided on request.
+
+Point of contact:
+{{ inc.reporter_name }}{% if inc.reporter_role %}, {{ inc.reporter_role }}{% endif %}
+{{ inc.organisation }}
+Phone: {{ inc.reporter_phone }}
+Email: {{ inc.reporter_email }}
+{{ inc.reporter_address }}
+
+Regards,
+{{ inc.reporter_name or inc.analyst_name }}

@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}CERT-In draft: {{ inc.title }}{% endblock %}
+{% block body_class %}doc{% endblock %}
+{% block content %}
+<div class="toolbar no-print">
+  <a class="btn btn-ghost" href="{{ url_for('show_incident', incident_id=inc.id) }}">← Back</a>
+  <a class="btn btn-secondary" href="{{ url_for('certin_draft_txt', incident_id=inc.id) }}">Download .txt</a>
+  <button class="btn btn-primary" onclick="window.print()">Print / Save as PDF</button>
+</div>
+
+<div class="alert alert-info no-print">
+  This is a <strong>draft</strong>. The app does not send anything. Review it, then send it yourself
+  to <strong>{{ certin.email_to }}</strong> (or phone 1800-11-4949 / fax 1800-11-6969).
+  Deadline: <strong>{{ deadline.deadline_ist }}</strong> ({{ deadline.remaining_text }} when this page loaded).
+</div>
+
+{% if not quality.passed %}
+<div class="alert alert-warn no-print">
+  <strong>Quality check: {{ quality.score }} passed.</strong>
+  <ul>{% for i in quality.issues %}<li>{{ i.message }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+<article class="document">
+  <header class="doc-head">
+    <p class="eyebrow">Draft for submission to CERT-In</p>
+    <h1>Incident Reporting Form</h1>
+    <p class="small muted">Field order follows the official CERT-In Incident Reporting Form
+      (<a href="{{ form_source.url }}">{{ form_source.url }}</a>, page {{ form_source.page }}).</p>
+  </header>
+
+  {% for s in certin.official %}
+  <h2>{{ s.section }}</h2>
+  {% if s.hint %}<p class="small muted">{{ s.hint }}</p>{% endif %}
+  <table class="kv">
+    {% for f in s.fields %}<tr><th>{{ f.label }}</th><td class="pre">{{ f.value or "-" }}</td></tr>{% endfor %}
+  </table>
+  {% endfor %}
+
+  <h2>Additional relevant information</h2>
+  <p class="small muted">{{ certin.supplementary_note }}</p>
+  {% for s in certin.supplementary %}
+  <table class="kv">
+    {% for f in s.fields %}<tr><th>{{ f.label }}</th><td class="pre mono-soft">{{ f.value or "-" }}</td></tr>{% endfor %}
+  </table>
+  {% endfor %}
+
+  <h3>Notes printed on the official form</h3>
+  <ul class="small">{% for n in certin.form_notes %}<li>{{ n }}</li>{% endfor %}</ul>
+  <p class="small muted doc-foot">{{ disclaimer }}</p>
+</article>
+
+<section class="card no-print">
+  <div class="card-head">
+    <h2>Email draft</h2>
+    <button class="btn btn-small" data-copy="email-text">Copy email</button>
+  </div>
+  <p class="small"><strong>To:</strong> {{ certin.email_to }} &nbsp; <strong>Subject:</strong> {{ certin.email_subject }}</p>
+  <pre id="email-text" class="copybox">{{ email_text }}</pre>
+</section>
+
+<section class="card no-print">
+  <div class="card-head">
+    <h2>Form as plain text</h2>
+    <button class="btn btn-small" data-copy="form-text">Copy form text</button>
+  </div>
+  <pre id="form-text" class="copybox">{{ form_text }}</pre>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/copy.js') }}"></script>{% endblock %}

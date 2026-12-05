@@ -1,0 +1,15 @@
+CERT-In INCIDENT REPORTING FORM - DRAFT
+Field order per official form: {{ form_source.url }} (page {{ form_source.page }})
+Generated: {{ generated_ist }}
+{% for s in certin.official %}
+== {{ s.section|upper }} ==
+{% for f in s.fields %}{{ f.label }}
+    {{ (f.value or "-")|replace("\n", "\n    ") }}
+{% endfor %}{% endfor %}
+== ADDITIONAL RELEVANT INFORMATION ==
+({{ certin.supplementary_note }})
+{% for s in certin.supplementary %}{% for f in s.fields %}{{ f.label }}
+    {{ (f.value or "-")|replace("\n", "\n    ") }}
+{% endfor %}{% endfor %}
+--
+{{ disclaimer }}

@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% block title %}New incident · CERT-In IR Assistant{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ "Edit incident" if edit_id else "New incident report" }}</h1>
+    <p class="muted">Fill in what you know now. Everything except the starred fields can be completed later.</p>
+  </div>
+  <button type="button" class="btn btn-secondary" id="load-sample">Load sample incident</button>
+</div>
+
+{% if errors %}
+<div class="alert alert-error" role="alert">
+  <strong>Please fix the following:</strong>
+  <ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+<form method="post" action="{{ url_for('create_incident') }}" id="incident-form" novalidate>
+  {% if edit_id %}<input type="hidden" name="edit_id" value="{{ edit_id }}">{% endif %}
+
+  <section class="card">
+    <h2>1. Incident &amp; analyst</h2>
+    <div class="grid">
+      <label class="span-2">Incident title *<input name="title" required maxlength="200"></label>
+      <label>Analyst name *<input name="analyst_name" required></label>
+      <label>Organisation *<input name="organisation" required></label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>2. Times</h2>
+    <p class="hint">The CERT-In 6-hour clock starts at the <strong>time first detected (noticed)</strong>, not when the incident is confirmed.</p>
+    <div class="grid">
+      <label>Times entered in
+        <select name="times_tz">
+          {% for tz in timezones %}<option value="{{ tz }}">{{ tz }}{% if tz == 'Asia/Kolkata' %} (IST){% endif %}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Occurrence time <span class="muted">(when it started, if known)</span><input type="datetime-local" name="occurred_at"></label>
+      <label class="clock">Time first detected / noticed * <span class="badge badge-info">starts 6h clock</span><input type="datetime-local" name="detected_at" required></label>
+      <label>Time confirmed<input type="datetime-local" name="confirmed_at"></label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>3. Classification</h2>
+    <div class="grid">
+      <label class="span-2">Incident type * <span class="muted">(CERT-In Directions, Annexure I)</span>
+        <select name="incident_type" id="incident_type" required>
+          <option value="">Select…</option>
+          {% for t in types %}<option value="{{ t.id }}">({{ t.id }}) {{ t.text }}</option>{% endfor %}
+          <option value="other">Other / not listed</option>
+        </select>
+      </label>
+      <label class="span-2" id="other-wrap" hidden>Describe the incident type<input name="incident_type_other"></label>
+      <label>Business impact *
+        <select name="business_impact" required>
+          <option value="">Select…</option>
+          {% for i in impacts %}<option>{{ i }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Number of affected hosts<input type="number" name="num_hosts" min="0" value="0"></label>
+      <label>Is the affected system/network critical to the organisation's mission?
+        <select name="critical_system"><option value="">Select…</option><option value="yes">Yes</option><option value="no">No</option></select>
+      </label>
+      <label>Brief details<input name="critical_details"></label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>4. Affected assets</h2>
+    <div class="grid">
+      <label>Affected hosts <span class="muted">(one per line)</span><textarea name="affected_hosts" rows="3"></textarea></label>
+      <label>Affected users <span class="muted">(one per line)</span><textarea name="affected_users" rows="3"></textarea></label>
+      <label>Domain/URL<input name="sys_domain_url"></label>
+      <label>IP address<input name="sys_ip"></label>
+      <label>Operating system<input name="sys_os"></label>
+      <label>Make / model / cloud details<input name="sys_make_model"></label>
+      <label>Affected application details<input name="sys_application"></label>
+      <label>Location (city, region &amp; country)<input name="sys_location"></label>
+      <label class="span-2">Network and name of ISP<input name="sys_isp"></label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>5. Description &amp; symptoms</h2>
+    <label>Brief description of incident<textarea name="description" rows="4"></textarea></label>
+    <fieldset class="checks">
+      <legend>Symptoms observed <span class="muted">(app-defined list; not part of the current official CERT-In form)</span></legend>
+      {% for s in symptoms %}
+      <label class="check"><input type="checkbox" name="symptoms" value="{{ s }}"> {{ s }}</label>
+      {% endfor %}
+    </fieldset>
+  </section>
+
+  <section class="card">
+    <h2>6. Indicators of compromise</h2>
+    <label>IOCs <span class="muted">(paste anything: IPs, domains, URLs, emails, MD5/SHA1/SHA256; defanged input is fine)</span>
+      <textarea name="iocs" rows="6" class="mono"></textarea></label>
+    <label class="check"><input type="checkbox" name="iocs_blocked"> Action has been taken on these IOCs (blocked / quarantined / sinkholed)</label>
+  </section>
+
+  <section class="card">
+    <h2>7. Timeline</h2>
+    <table class="timeline-edit">
+      <thead><tr><th style="width:15rem">Date &amp; time</th><th>Event</th><th class="no-print"></th></tr></thead>
+      <tbody id="timeline-rows"></tbody>
+    </table>
+    <button type="button" class="btn btn-small" id="add-row">+ Add event</button>
+  </section>
+
+  <section class="card">
+    <h2>8. Response actions</h2>
+    <div class="grid">
+      <label>Containment actions taken<textarea name="containment_actions" rows="4"></textarea></label>
+      <label>Eradication actions taken<textarea name="eradication_actions" rows="4"></textarea></label>
+      <label>Recovery actions taken<textarea name="recovery_actions" rows="4"></textarea></label>
+      <label>Root cause<textarea name="root_cause" rows="4"></textarea></label>
+      <label>Lessons learned<textarea name="lessons_learned" rows="3"></textarea></label>
+      <label>Notes<textarea name="notes" rows="3"></textarea></label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>9. Contact for CERT-In</h2>
+    <div class="grid">
+      <label>I am
+        <select name="reporter_status">
+          <option value="affected">the affected entity</option>
+          <option value="other">reporting incident affecting other entity</option>
+        </select>
+      </label>
+      <label>Affected entity <span class="muted">(if not the reporter)</span><input name="affected_entity"></label>
+      <label>Reporter name<input name="reporter_name"></label>
+      <label>Role / title<input name="reporter_role"></label>
+      <label>Individual / Organisation
+        <select name="reporter_kind"><option>Organization</option><option>Individual</option></select>
+      </label>
+      <label>Contact number<input name="reporter_phone" type="tel"></label>
+      <label>Email<input name="reporter_email" type="email"></label>
+      <label>Address<input name="reporter_address"></label>
+    </div>
+  </section>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">Generate report</button>
+  </div>
+</form>
+
+{% if recent %}
+<section class="card recent">
+  <h2>Recent incidents</h2>
+  <ul>{% for r in recent %}<li><a href="{{ url_for('show_incident', incident_id=r.id) }}">{{ r.title }}</a> <span class="muted">detected {{ r.detected_at.replace('T', ' ') }}</span></li>{% endfor %}</ul>
+</section>
+{% endif %}
+
+<template id="row-template">
+  <tr>
+    <td><input type="datetime-local" name="timeline_time"></td>
+    <td><input name="timeline_event" placeholder="What happened"></td>
+    <td><button type="button" class="btn btn-small btn-ghost remove-row" aria-label="Remove row">✕</button></td>
+  </tr>
+</template>
+<script id="prefill" type="application/json">{{ prefill|tojson }}</script>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/form.js') }}"></script>{% endblock %}

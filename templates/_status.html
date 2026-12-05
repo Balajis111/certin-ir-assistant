@@ -1,0 +1,26 @@
+{# Shared status cards: reportability, deadline countdown, severity #}
+<div class="status-grid">
+  <div class="status-card {{ 'is-mandatory' if reportability.mandatory else 'is-voluntary' }}">
+    <div class="label">CERT-In reportability</div>
+    <div class="value">{{ reportability.verdict }}</div>
+    <p class="reason">{{ reportability.reason }}</p>
+    <p class="source">Source: <a href="{{ annexure_source.url }}">{{ annexure_source.url }}</a> ({{ annexure_source.pages }})</p>
+  </div>
+
+  <div class="status-card countdown status-{{ deadline.status }}" id="countdown"
+       data-deadline="{{ deadline.deadline_iso }}" data-mandatory="{{ 'true' if reportability.mandatory else 'false' }}">
+    <div class="label">6-hour deadline {% if not reportability.mandatory %}<span class="muted">(reference only: voluntary)</span>{% endif %}</div>
+    <div class="value" id="countdown-text">{{ deadline.remaining_text }}</div>
+    <p class="reason">
+      Clock basis: <strong>detected / noticed</strong> at {{ deadline.detected_ist }}<br>
+      Deadline: <strong>{{ deadline.deadline_ist }}</strong>
+      {% if times.confirmed %}<br><span class="muted">Confirmed {{ times.confirmed }} (does not restart the clock)</span>{% endif %}
+    </p>
+  </div>
+
+  <div class="status-card sev sev-{{ severity.level }}">
+    <div class="label">Internal severity</div>
+    <div class="value">{{ severity.priority }}</div>
+    <ul class="reason">{% for r in severity.reasons %}<li>{{ r }}</li>{% endfor %}</ul>
+  </div>
+</div>

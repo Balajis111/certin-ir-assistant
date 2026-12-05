@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ inc.title }} · CERT-In IR Assistant{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Incident {{ inc.id }}</p>
+    <h1>{{ inc.title }}</h1>
+    <p class="muted">{{ inc.organisation }} · {{ type_label }}</p>
+  </div>
+  <a class="btn btn-secondary" href="{{ url_for('edit_incident', incident_id=inc.id) }}">Edit</a>
+</div>
+
+{% include "_status.html" %}
+
+<section class="card">
+  <div class="card-head">
+    <h2>Report quality check</h2>
+    <span class="badge {{ 'badge-ok' if quality.passed else 'badge-warn' }}">{{ quality.score }} checks passed</span>
+  </div>
+  {% if not quality.passed %}<p class="hint">Fix these before exporting. You can still export, but the report will be incomplete.</p>{% endif %}
+  <ul class="checklist">
+    {% for r in quality.results %}
+    <li class="{{ 'ok' if r.ok else 'fail' }}"><span class="icon" aria-hidden="true">{{ '✓' if r.ok else '!' }}</span>{{ r.message }}</li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="card">
+  <h2>Outputs</h2>
+  <div class="outputs">
+    <a class="output" href="{{ url_for('internal_report', incident_id=inc.id) }}">
+      <strong>Internal incident report</strong><span>NIST SP 800-61 style · HTML, print to PDF</span></a>
+    <a class="output" href="{{ url_for('internal_report_md', incident_id=inc.id) }}">
+      <strong>Internal report (Markdown)</strong><span>Download .md</span></a>
+    <a class="output" href="{{ url_for('certin_draft', incident_id=inc.id) }}">
+      <strong>CERT-In submission draft</strong><span>Official form order + email draft</span></a>
+    <a class="output" href="{{ url_for('certin_draft_txt', incident_id=inc.id) }}">
+      <strong>CERT-In draft (text)</strong><span>Download .txt</span></a>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/countdown.js') }}"></script>{% endblock %}

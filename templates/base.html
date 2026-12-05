@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}CERT-In IR Assistant{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <header class="topbar no-print">
+    <a class="brand" href="{{ url_for('index') }}">
+      <span class="brand-mark">IR</span>
+      <span>certin-ir-assistant</span>
+    </a>
+    <nav>
+      <a href="{{ url_for('index') }}">New incident</a>
+    </nav>
+  </header>
+  <div class="disclaimer" role="note"><strong>Disclaimer:</strong> {{ disclaimer }}</div>
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="footer no-print">
+    <p>{{ disclaimer }} Reporting rule source: CERT-In Directions No. 20(3)/2022-CERT-In, 28 April 2022.</p>
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,215 @@
+{
+  "source": {
+    "note": "Suggested starting points written for this app, not an official CERT-In or MITRE product. Technique IDs refer to MITRE ATT&CK (Enterprise, ICS and Mobile matrices, https://attack.mitre.org) and MITRE ATLAS (https://atlas.mitre.org). Phases follow NIST SP 800-61 (Containment, Eradication & Recovery). Always verify IDs and adapt steps to your environment."
+  },
+  "playbooks": {
+    "i": {
+      "mitre": [
+        {"id": "T1595", "name": "Active Scanning"},
+        {"id": "T1595.002", "name": "Active Scanning: Vulnerability Scanning"},
+        {"id": "T1046", "name": "Network Service Discovery"}
+      ],
+      "containment": ["Block scanning source IPs at perimeter firewall/WAF", "Confirm no exposed management interfaces (RDP, SSH, admin panels) on scanned hosts", "Raise IDS/IPS sensitivity for the targeted segments"],
+      "eradication": ["Patch or disable vulnerable services identified by the scan pattern", "Close unnecessary open ports"],
+      "recovery": ["Re-scan from outside to confirm reduced exposure", "Keep enhanced monitoring on targeted assets for 7 days"]
+    },
+    "ii": {
+      "mitre": [
+        {"id": "T1078", "name": "Valid Accounts"},
+        {"id": "T1021", "name": "Remote Services"},
+        {"id": "T1068", "name": "Exploitation for Privilege Escalation"}
+      ],
+      "containment": ["Isolate compromised critical systems from the network (EDR isolation or VLAN move)", "Disable or reset credentials used on the compromised systems", "Preserve volatile evidence (memory, running processes) before shutdown"],
+      "eradication": ["Identify and remove persistence (services, scheduled tasks, startup items)", "Patch the exploited vulnerability", "Rotate service account and privileged passwords"],
+      "recovery": ["Rebuild from known-good images where integrity cannot be assured", "Restore data from verified clean backups", "Monitor for re-entry using the observed IOCs"]
+    },
+    "iii": {
+      "mitre": [
+        {"id": "T1078", "name": "Valid Accounts"},
+        {"id": "T1566", "name": "Phishing"},
+        {"id": "T1133", "name": "External Remote Services"},
+        {"id": "T1114", "name": "Email Collection"}
+      ],
+      "containment": ["Disable affected accounts and revoke active sessions/tokens", "Reset passwords and re-register MFA for affected users", "Block attacker IPs, domains and URLs at proxy, firewall and email gateway"],
+      "eradication": ["Remove malicious mailbox rules, OAuth app grants and newly added MFA methods", "Search the whole mail tenant for the same phishing message and purge it", "Review and remove any accounts or keys created by the attacker"],
+      "recovery": ["Re-enable accounts with enforced phishing-resistant MFA", "Review access logs for data accessed during the compromise window", "Run targeted phishing awareness for the affected team"]
+    },
+    "iv": {
+      "mitre": [
+        {"id": "T1491.002", "name": "Defacement: External Defacement"},
+        {"id": "T1190", "name": "Exploit Public-Facing Application"},
+        {"id": "T1505.003", "name": "Server Software Component: Web Shell"}
+      ],
+      "containment": ["Take the defaced site offline or switch to a maintenance page", "Block attacker IPs at WAF", "Preserve web server logs and a copy of modified files"],
+      "eradication": ["Find and remove web shells and injected code", "Patch the CMS, plugins and the exploited component", "Rotate CMS admin, FTP/SSH and database credentials"],
+      "recovery": ["Restore site content from a clean backup", "Enable file integrity monitoring on the web root", "Monitor for re-defacement"]
+    },
+    "v": {
+      "mitre": [
+        {"id": "T1204", "name": "User Execution"},
+        {"id": "T1059", "name": "Command and Scripting Interpreter"},
+        {"id": "T1486", "name": "Data Encrypted for Impact"},
+        {"id": "T1496", "name": "Resource Hijacking"}
+      ],
+      "containment": ["Isolate infected hosts via EDR", "Block malware hashes and C2 domains/IPs", "Disable shared drives/accounts the malware is using to spread"],
+      "eradication": ["Remove malware and persistence; reimage where in doubt", "Patch the initial infection vector", "Sweep all endpoints for the same hashes"],
+      "recovery": ["Restore encrypted data from offline backups", "Reconnect hosts gradually with heightened monitoring", "Confirm no remaining C2 traffic"]
+    },
+    "vi": {
+      "mitre": [
+        {"id": "T1190", "name": "Exploit Public-Facing Application"},
+        {"id": "T1210", "name": "Exploitation of Remote Services"},
+        {"id": "T1584.002", "name": "Compromise Infrastructure: DNS Server"}
+      ],
+      "containment": ["Restrict network access to the affected server or device to management hosts only", "Block attacker IPs", "Snapshot the server/device configuration for evidence"],
+      "eradication": ["Patch or upgrade firmware/software", "Remove unauthorised configuration changes, DNS records or mail relays", "Rotate administrative credentials and keys"],
+      "recovery": ["Restore from a known-good configuration", "Validate DNS records, mail flow and database integrity", "Add alerting on configuration changes"]
+    },
+    "vii": {
+      "mitre": [
+        {"id": "T1566.001", "name": "Phishing: Spearphishing Attachment"},
+        {"id": "T1566.002", "name": "Phishing: Spearphishing Link"},
+        {"id": "T1656", "name": "Impersonation"}
+      ],
+      "containment": ["Purge the phishing email from all mailboxes", "Block sender, domains and URLs at email gateway and proxy", "Reset credentials of users who clicked or entered credentials"],
+      "eradication": ["Request takedown of the phishing site or spoofed domain", "Enable/enforce SPF, DKIM and DMARC (p=reject) for your domains", "Remove any malicious attachments that were executed"],
+      "recovery": ["Notify affected users and customers about the impersonation", "Monitor for lookalike domain registrations", "Run phishing awareness refresher"]
+    },
+    "viii": {
+      "mitre": [
+        {"id": "T1498", "name": "Network Denial of Service"},
+        {"id": "T1499", "name": "Endpoint Denial of Service"}
+      ],
+      "containment": ["Engage ISP / DDoS mitigation (scrubbing) provider", "Apply rate limiting and geo/IP filtering at the edge", "Move traffic behind a CDN if available"],
+      "eradication": ["Tune WAF and rate-limit rules for the observed attack pattern", "Remove unnecessary exposed services that were targeted"],
+      "recovery": ["Gradually remove emergency filters while monitoring", "Review capacity and DDoS runbook"]
+    },
+    "ix": {
+      "mitre": [
+        {"id": "T0883", "name": "Internet Accessible Device (ICS)"},
+        {"id": "T0886", "name": "Remote Services (ICS)"},
+        {"id": "T0831", "name": "Manipulation of Control (ICS)"}
+      ],
+      "containment": ["Segment OT network from IT and the Internet; involve OT engineers before isolating anything", "Switch to manual/safe operation if process control is at risk", "Disable remote access paths into OT and rogue wireless access points"],
+      "eradication": ["Remove unauthorised logic, accounts and remote access tools", "Apply vendor-approved patches or compensating controls"],
+      "recovery": ["Restore PLC logic and HMI projects from verified backups", "Validate safety systems before returning to automatic operation", "Inform sector regulator / NCIIPC where applicable"]
+    },
+    "x": {
+      "mitre": [
+        {"id": "T1190", "name": "Exploit Public-Facing Application"},
+        {"id": "T1110", "name": "Brute Force"},
+        {"id": "T1499.004", "name": "Endpoint Denial of Service: Application or System Exploitation"}
+      ],
+      "containment": ["Apply WAF virtual patch for the exploited endpoint", "Block attacker IPs and lock targeted accounts", "Disable the vulnerable feature if a fix is not ready"],
+      "eradication": ["Fix the vulnerable code and deploy", "Rotate application secrets and API keys", "Remove any data or accounts the attacker injected"],
+      "recovery": ["Re-enable features after security testing", "Review transaction/audit logs for fraud", "Add the case to the application's security test suite"]
+    },
+    "xi": {
+      "mitre": [
+        {"id": "T1005", "name": "Data from Local System"},
+        {"id": "T1530", "name": "Data from Cloud Storage"},
+        {"id": "T1041", "name": "Exfiltration Over C2 Channel"},
+        {"id": "T1567", "name": "Exfiltration Over Web Service"}
+      ],
+      "containment": ["Stop the exfiltration path (block destination, revoke access keys, close bucket/share)", "Preserve logs that show what data left and when", "Involve legal/DPO early"],
+      "eradication": ["Remove attacker access and persistence", "Fix the access control weakness that allowed the breach"],
+      "recovery": ["Assess affected data subjects and notification duties (e.g. DPDP Act, sector regulators)", "Monitor for leaked data being published or sold", "Reset credentials that may have been in the breached data"]
+    },
+    "xii": {
+      "mitre": [
+        {"id": "T1530", "name": "Data from Cloud Storage"},
+        {"id": "T1213", "name": "Data from Information Repositories"},
+        {"id": "T1567", "name": "Exfiltration Over Web Service"}
+      ],
+      "containment": ["Remove public access to the leaking storage, repository or paste", "Request takedown of leaked copies", "Rotate any secrets present in the leaked data"],
+      "eradication": ["Fix the misconfiguration or process that caused the leak", "Scan other repositories/buckets for the same issue"],
+      "recovery": ["Assess notification duties", "Add DLP / secret-scanning controls"]
+    },
+    "xiii": {
+      "mitre": [
+        {"id": "T1078.001", "name": "Valid Accounts: Default Accounts"},
+        {"id": "T1190", "name": "Exploit Public-Facing Application"},
+        {"id": "T1498", "name": "Network Denial of Service"}
+      ],
+      "containment": ["Move affected IoT devices to an isolated VLAN", "Block device traffic to the Internet except required update servers", "Block observed C2 addresses"],
+      "eradication": ["Factory reset and update firmware", "Change default credentials", "Disable Telnet/UPnP and unused services"],
+      "recovery": ["Return devices to a dedicated IoT segment", "Add device inventory and anomaly monitoring"]
+    },
+    "xiv": {
+      "mitre": [
+        {"id": "T1657", "name": "Financial Theft"},
+        {"id": "T1056", "name": "Input Capture"},
+        {"id": "T1185", "name": "Browser Session Hijacking"}
+      ],
+      "containment": ["Freeze suspicious transactions and affected merchant/customer accounts", "Coordinate with payment provider, bank and NPCI as applicable", "Block attacker infrastructure"],
+      "eradication": ["Remove skimming scripts or malicious code from checkout pages", "Rotate payment API keys and certificates"],
+      "recovery": ["Reconcile transactions and process refunds/chargebacks", "Inform RBI/regulator per applicable rules", "Enable transaction anomaly alerts"]
+    },
+    "xv": {
+      "mitre": [
+        {"id": "T1660", "name": "Phishing (Mobile)"},
+        {"id": "T1417", "name": "Input Capture (Mobile)"},
+        {"id": "T1636", "name": "Protected User Data (Mobile)"}
+      ],
+      "containment": ["Block the app's C2 domains on corporate network and MDM", "Quarantine affected devices via MDM", "Revoke sessions/tokens used on affected devices"],
+      "eradication": ["Remove the malicious app; factory reset if device admin rights were granted", "Report the app to the app store"],
+      "recovery": ["Re-enrol cleaned devices", "Reset credentials entered on the device", "Restrict app installs to approved stores"]
+    },
+    "xvi": {
+      "mitre": [
+        {"id": "T1660", "name": "Phishing (Mobile)"},
+        {"id": "T1656", "name": "Impersonation"}
+      ],
+      "containment": ["Report the fake app to the app store and request takedown", "Warn customers through official channels", "Block distribution URLs"],
+      "eradication": ["Pursue takedown of distribution sites and social media promotions", "Monitor app stores for re-uploads"],
+      "recovery": ["Support affected customers (credential resets, fraud handling)", "Publish official app links prominently"]
+    },
+    "xvii": {
+      "mitre": [
+        {"id": "T1586.001", "name": "Compromise Accounts: Social Media Accounts"},
+        {"id": "T1110", "name": "Brute Force"},
+        {"id": "T1078", "name": "Valid Accounts"}
+      ],
+      "containment": ["Use the platform's account recovery process", "Revoke third-party app access and active sessions", "Warn followers via other official channels"],
+      "eradication": ["Remove attacker-added admins, emails and phone numbers", "Delete malicious posts/messages"],
+      "recovery": ["Enable MFA for all admins", "Move to a shared-account management tool with audit logs"]
+    },
+    "xviii": {
+      "mitre": [
+        {"id": "T1078.004", "name": "Valid Accounts: Cloud Accounts"},
+        {"id": "T1530", "name": "Data from Cloud Storage"},
+        {"id": "T1580", "name": "Cloud Infrastructure Discovery"},
+        {"id": "T1496", "name": "Resource Hijacking"}
+      ],
+      "containment": ["Disable compromised IAM users/keys and revoke sessions", "Restrict security groups and public buckets", "Snapshot affected instances for forensics"],
+      "eradication": ["Remove attacker-created resources, roles and keys", "Fix the misconfiguration or vulnerable workload"],
+      "recovery": ["Redeploy from infrastructure-as-code", "Enable cloud audit logging and anomaly alerts", "Review billing for resource abuse"]
+    },
+    "xix": {
+      "mitre": [
+        {"id": "T1496", "name": "Resource Hijacking"},
+        {"id": "T1657", "name": "Financial Theft"},
+        {"id": "T1195", "name": "Supply Chain Compromise"}
+      ],
+      "containment": ["Isolate affected platforms; for virtual asset systems, pause withdrawals and move funds to cold storage if wallets are at risk", "Rotate signing keys and API credentials", "Block attacker infrastructure"],
+      "eradication": ["Remove malicious components or dependencies", "Patch affected platforms and firmware (drones, 3D printers, robotics)"],
+      "recovery": ["Restore from verified state; reconcile ledgers/transactions", "Report to relevant financial or sector regulator where required"]
+    },
+    "xx": {
+      "mitre": [
+        {"id": "AML.T0051", "name": "LLM Prompt Injection (ATLAS)"},
+        {"id": "AML.T0020", "name": "Poison Training Data (ATLAS)"},
+        {"id": "AML.T0024", "name": "Exfiltration via ML Inference API (ATLAS)"}
+      ],
+      "containment": ["Disable or rate-limit the affected model endpoint", "Revoke API keys used in the attack", "Remove the model's access to sensitive tools and data sources"],
+      "eradication": ["Remove poisoned data and retrain or roll back the model", "Add input/output filtering and tool-use restrictions"],
+      "recovery": ["Redeploy a validated model version", "Monitor prompts and outputs for abuse patterns"]
+    },
+    "other": {
+      "mitre": [],
+      "containment": ["Limit the spread: isolate affected systems and accounts", "Preserve evidence (logs, memory, disk images)"],
+      "eradication": ["Identify and remove the root cause and attacker artefacts"],
+      "recovery": ["Restore services from known-good state and monitor closely"]
+    }
+  }
+}

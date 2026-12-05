@@ -1,0 +1,37 @@
+{
+  "source": {
+    "document": "CERT-In Directions No. 20(3)/2022-CERT-In dated 28 April 2022 under sub-section (6) of section 70B of the IT Act, 2000",
+    "url": "https://www.cert-in.org.in/PDF/CERT-In_Directions_70B_28.04.2022.pdf",
+    "pages": "Annexure I, pages 5-6 of 8",
+    "retrieved": "2026-12-05",
+    "transcription_note": "Text copied verbatim from the PDF. Where an item wraps across lines in the PDF, the lines are joined with a single space. 'short_label' is the wording used for the same item in the official CERT-In Incident Reporting Form (https://www.cert-in.org.in/PDF/certinirform.pdf, page 1).",
+    "reporting_rule": "Direction (ii), page 2: Any service provider, intermediary, data centre, body corporate and Government organisation shall mandatorily report cyber incidents as mentioned in Annexure I to CERT-In within 6 hours of noticing such incidents or being brought to notice about such incidents.",
+    "reporting_channels": {
+      "email": "incident@cert-in.org.in",
+      "phone": "1800-11-4949",
+      "fax": "1800-11-6969"
+    }
+  },
+  "incident_types": [
+    {"id": "i", "number": 1, "text": "Targeted scanning/probing of critical networks/systems", "short_label": "Targeted scanning/probing of critical networks/systems"},
+    {"id": "ii", "number": 2, "text": "Compromise of critical systems/information", "short_label": "Compromise of critical systems/information"},
+    {"id": "iii", "number": 3, "text": "Unauthorised access of IT systems/data", "short_label": "Unauthorised access of IT systems/data"},
+    {"id": "iv", "number": 4, "text": "Defacement of website or intrusion into a website and unauthorised changes such as inserting malicious code, links to external websites etc.", "short_label": "Defacement or intrusion into the website"},
+    {"id": "v", "number": 5, "text": "Malicious code attacks such as spreading of virus/worm/Trojan/Bots/ Spyware/Ransomware/Cryptominers", "short_label": "Malicious code attacks"},
+    {"id": "vi", "number": 6, "text": "Attack on servers such as Database, Mail and DNS and network devices such as Routers", "short_label": "Attack on servers such as Database, Mail and DNS and network devices such as Routers"},
+    {"id": "vii", "number": 7, "text": "Identity Theft, spoofing and phishing attacks", "short_label": "Identity Theft, spoofing and phishing attacks"},
+    {"id": "viii", "number": 8, "text": "Denial of Service (DoS) and Distributed Denial of Service (DDoS) attacks", "short_label": "DoS/DDoS attacks"},
+    {"id": "ix", "number": 9, "text": "Attacks on Critical infrastructure, SCADA and operational technology systems and Wireless networks", "short_label": "Attacks on Critical infrastructure, SCADA and operational technology systems and Wireless networks"},
+    {"id": "x", "number": 10, "text": "Attacks on Application such as E-Governance, E-Commerce etc.", "short_label": "Attacks on Application such as E-Governance, E-Commerce etc."},
+    {"id": "xi", "number": 11, "text": "Data Breach", "short_label": "Data Breach"},
+    {"id": "xii", "number": 12, "text": "Data Leak", "short_label": "Data Leak"},
+    {"id": "xiii", "number": 13, "text": "Attacks on Internet of Things (IoT) devices and associated systems, networks, software, servers", "short_label": "Attacks on Internet of Things (IoT) devices and associated systems, networks, software, servers"},
+    {"id": "xiv", "number": 14, "text": "Attacks or incident affecting Digital Payment systems", "short_label": "Attacks or incident affecting Digital Payment systems"},
+    {"id": "xv", "number": 15, "text": "Attacks through Malicious mobile Apps", "short_label": "Attacks through Malicious mobile Apps"},
+    {"id": "xvi", "number": 16, "text": "Fake mobile Apps", "short_label": "Fake mobile Apps"},
+    {"id": "xvii", "number": 17, "text": "Unauthorised access to social media accounts", "short_label": "Unauthorised access to social media accounts"},
+    {"id": "xviii", "number": 18, "text": "Attacks or malicious/ suspicious activities affecting Cloud computing systems/servers/software/applications", "short_label": "Attacks or malicious/ suspicious activities affecting Cloud computing systems/servers/software/applications"},
+    {"id": "xix", "number": 19, "text": "Attacks or malicious/suspicious activities affecting systems/ servers/ networks/ software/ applications related to Big Data, Block chain, virtual assets, virtual asset exchanges, custodian wallets, Robotics, 3D and 4D Printing, additive manufacturing, Drones", "short_label": "Attacks or malicious/suspicious activities affecting systems/ servers/ networks/ software/ applications related to Big Data, Block chain, virtual assets, virtual asset exchanges, custodian wallets, Robotics, 3D and 4D Printing, additive manufacturing, Drones"},
+    {"id": "xx", "number": 20, "text": "Attacks or malicious/ suspicious activities affecting systems/ servers/software/ applications related to Artificial Intelligence and Machine Learning", "short_label": "Attacks or malicious/ suspicious activities affecting systems/ servers/software/ applications related to Artificial Intelligence and Machine Learning"}
+  ]
+}

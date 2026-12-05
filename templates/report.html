@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Incident report: {{ inc.title }}{% endblock %}
+{% block body_class %}doc{% endblock %}
+{% block content %}
+<div class="toolbar no-print">
+  <a class="btn btn-ghost" href="{{ url_for('show_incident', incident_id=inc.id) }}">← Back</a>
+  <a class="btn btn-secondary" href="{{ url_for('internal_report_md', incident_id=inc.id) }}">Download Markdown</a>
+  <button class="btn btn-primary" onclick="window.print()">Print / Save as PDF</button>
+</div>
+
+<article class="document">
+  <header class="doc-head">
+    <p class="eyebrow">Internal incident report · Confidential</p>
+    <h1>{{ inc.title }}</h1>
+    <table class="meta">
+      <tr><th>Incident ID</th><td>{{ inc.id }}</td><th>Priority</th><td>{{ severity.priority }}</td></tr>
+      <tr><th>Organisation</th><td>{{ inc.organisation }}</td><th>Analyst</th><td>{{ inc.analyst_name }}</td></tr>
+      <tr><th>Generated</th><td>{{ generated_ist }}</td><th>CERT-In</th><td>{{ reportability.verdict }}</td></tr>
+    </table>
+  </header>
+
+  <h2>1. Executive summary</h2>
+  <p>{{ executive_summary }}</p>
+
+  <h2>2. Incident details</h2>
+  <table class="kv">
+    <tr><th>Incident type</th><td>{{ type_label }}</td></tr>
+    <tr><th>Occurrence time</th><td>{{ times.occurred or "Unknown" }}</td></tr>
+    <tr><th>Detected / noticed</th><td>{{ times.detected }}</td></tr>
+    <tr><th>Confirmed</th><td>{{ times.confirmed or "Not recorded" }}</td></tr>
+    <tr><th>Business impact</th><td>{{ inc.business_impact }}</td></tr>
+    <tr><th>Critical system</th><td>{{ inc.critical_system|capitalize }} {{ inc.critical_details }}</td></tr>
+    <tr><th>Affected hosts ({{ inc.num_hosts }})</th><td class="pre">{{ inc.affected_hosts }}</td></tr>
+    <tr><th>Affected users</th><td class="pre">{{ inc.affected_users }}</td></tr>
+    <tr><th>Affected system</th><td>{{ inc.sys_domain_url }}{% if inc.sys_ip %} · {{ inc.sys_ip }}{% endif %}{% if inc.sys_os %} · {{ inc.sys_os }}{% endif %}{% if inc.sys_application %} · {{ inc.sys_application }}{% endif %}</td></tr>
+    <tr><th>Location</th><td>{{ inc.sys_location }}</td></tr>
+    <tr><th>Symptoms</th><td>{{ inc.symptoms|join("; ") }}</td></tr>
+    <tr><th>Description</th><td class="pre">{{ inc.description }}</td></tr>
+  </table>
+  <p class="small muted">Times shown in IST (Asia/Kolkata). Entered in {{ times.entered_tz }}.</p>
+
+  <h2>3. Severity &amp; justification</h2>
+  <p><strong>{{ severity.label }}</strong></p>
+  <ul>{% for r in severity.reasons %}<li>{{ r }}</li>{% endfor %}</ul>
+
+  <h2>4. CERT-In reportability &amp; deadline</h2>
+  <table class="kv">
+    <tr><th>Verdict</th><td><strong>{{ reportability.verdict }}</strong></td></tr>
+    <tr><th>Reason</th><td>{{ reportability.reason }}</td></tr>
+    <tr><th>Clock starts (detected)</th><td>{{ deadline.detected_ist }}</td></tr>
+    <tr><th>6-hour deadline</th><td><strong>{{ deadline.deadline_ist }}</strong> (status at generation: {{ deadline.remaining_text }})</td></tr>
+    <tr><th>Source</th><td>{{ reportability.source }}</td></tr>
+  </table>
+
+  <h2>5. Timeline (IST)</h2>
+  {% if timeline %}
+  <table class="grid-table">
+    <thead><tr><th style="width:11rem">Time</th><th>Event</th></tr></thead>
+    <tbody>{% for e in timeline %}
+      {% if e.gap_before %}<tr class="gap"><td colspan="2">Gap of more than 2 hours: no recorded activity</td></tr>{% endif %}
+      <tr><td>{{ e.time_ist }}</td><td>{{ e.event }}</td></tr>
+    {% endfor %}</tbody>
+  </table>
+  {% else %}<p class="muted">No timeline recorded.</p>{% endif %}
+
+  <h2>6. Indicators of compromise (defanged)</h2>
+  {% if iocs %}
+  {% for g in iocs %}
+  <h3>{{ g.label }} ({{ g.entries|length }})</h3>
+  <table class="grid-table mono"><tbody>{% for v in g.entries %}<tr><td>{{ v }}</td></tr>{% endfor %}</tbody></table>
+  {% endfor %}
+  <p class="small">IOC action recorded: {{ "Yes" if inc.iocs_blocked else "Not confirmed" }}</p>
+  {% else %}<p class="muted">No IOCs recorded.</p>{% endif %}
+
+  <h2>7. MITRE ATT&amp;CK mapping (suggested)</h2>
+  {% if mitre %}
+  <table class="grid-table">
+    <thead><tr><th style="width:9rem">ID</th><th>Technique</th></tr></thead>
+    <tbody>{% for m in mitre %}<tr><td><a href="{{ m.url }}">{{ m.id }}</a></td><td>{{ m.name }}</td></tr>{% endfor %}</tbody>
+  </table>
+  {% else %}<p class="muted">No default mapping for this incident type. Map techniques manually.</p>{% endif %}
+  <p class="small muted">{{ playbook_note }}</p>
+
+  <h2>8. Containment, eradication &amp; recovery</h2>
+  {% for phase, key in [("Containment", "containment"), ("Eradication", "eradication"), ("Recovery", "recovery")] %}
+  <h3>{{ phase }}</h3>
+  <div class="two-col">
+    <div><p class="label">Actions taken</p>
+      {% set taken = inc[key ~ "_actions"] %}
+      {% if taken %}<ul>{% for l in taken.splitlines() if l.strip() %}<li>{{ l }}</li>{% endfor %}</ul>{% else %}<p class="muted">None recorded.</p>{% endif %}
+    </div>
+    <div><p class="label">Playbook recommendations</p>
+      <ul>{% for s in playbook[key] %}<li>{{ s }}</li>{% endfor %}</ul>
+    </div>
+  </div>
+  {% endfor %}
+
+  <h2>9. Root cause &amp; lessons learned</h2>
+  <table class="kv">
+    <tr><th>Root cause</th><td class="pre">{{ inc.root_cause or "Not yet determined" }}</td></tr>
+    <tr><th>Lessons learned</th><td class="pre">{{ inc.lessons_learned or "Not yet recorded" }}</td></tr>
+    {% if inc.notes %}<tr><th>Notes</th><td class="pre">{{ inc.notes }}</td></tr>{% endif %}
+  </table>
+
+  {% if not quality.passed %}
+  <div class="alert alert-warn">
+    <strong>Report quality check: {{ quality.score }} passed.</strong>
+    <ul>{% for i in quality.issues %}<li>{{ i.message }}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+
+  <p class="small muted doc-foot">{{ disclaimer }}</p>
+</article>
+{% endblock %}

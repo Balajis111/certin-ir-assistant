@@ -1,0 +1,102 @@
+{
+  "source": {
+    "document": "CERT-In Incident Reporting Form (1 page)",
+    "url": "https://www.cert-in.org.in/PDF/certinirform.pdf",
+    "page": 1,
+    "retrieved": "2026-12-05",
+    "transcription_note": "Labels in 'official_sections' are copied from the form as printed, including the form's own spelling ('the effected entity'). Field order follows the form top to bottom, left column then right column.",
+    "form_notes_verbatim": [
+      "(i) This form provides general guidance in terms of information which could be relevant to the incident.",
+      "(ii) It is not mandatory to fill and/or sign this form. Incidents may also be reported by providing relevant information in the communication itself or in any other readable form.",
+      "(iii) Reporting entity may, if desired, also provide relevant information other than mentioned in this form."
+    ],
+    "submit_to": "Mail/Fax incident reports to: CERT-In, Electronics Niketan, CGO Complex, New Delhi 110003 Fax:+91-11-24368546 or email at: incident@cert-in.org.in"
+  },
+  "official_sections": [
+    {
+      "section": "Reporter",
+      "fields": [
+        {"key": "reporter_status", "label": "I am:", "options": ["the effected entity", "reporting incident affecting other entity"]}
+      ]
+    },
+    {
+      "section": "Contact Information of the Reporter",
+      "fields": [
+        {"key": "reporter_name_role", "label": "Name & Role/Title"},
+        {"key": "reporter_kind", "label": "Individual / Organization", "options": ["Individual", "Organization"]},
+        {"key": "organisation", "label": "Organization name (if any)"},
+        {"key": "reporter_phone", "label": "Contact No."},
+        {"key": "reporter_email", "label": "Email:"},
+        {"key": "reporter_address", "label": "Address:"}
+      ]
+    },
+    {
+      "section": "Basic Incident Details",
+      "fields": [
+        {"key": "affected_entity", "label": "Affected entity (if not same as reporting entity above)"},
+        {"key": "incident_type", "label": "Incident Type", "options_source": "certin_annexure1.json (form lists the same 20 items with shorter wording, plus 'Other (Please Specify)')"},
+        {"key": "critical_system", "label": "Is the affected system/network critical to the organization's mission? (Yes / No). (Brief details.)"}
+      ]
+    },
+    {
+      "section": "Basic Information of Affected System",
+      "hint": "(Provide information that is readily available.)",
+      "fields": [
+        {"key": "sys_domain_url", "label": "Domain/URL:"},
+        {"key": "sys_ip", "label": "IP Address:"},
+        {"key": "sys_os", "label": "Operating System:"},
+        {"key": "sys_make_model", "label": "Make/ Model/Cloud details:"},
+        {"key": "sys_application", "label": "Affected Application details (If any):"},
+        {"key": "sys_location", "label": "Location of affected system (including City, Region & Country):"},
+        {"key": "sys_isp", "label": "Network and name of ISP:"}
+      ]
+    },
+    {
+      "section": "Incident Description",
+      "fields": [
+        {"key": "description", "label": "Brief description of Incident:"},
+        {"key": "occurred_at", "label": "Occurrence date & time (dd/mm/yyyy hh:mm):"},
+        {"key": "detected_at", "label": "Detection date & time (dd/mm/yyyy hh:mm):"}
+      ]
+    }
+  ],
+  "supplementary_sections": {
+    "note": "NOT part of the current official CERT-In form (certinirform.pdf). The current form has no symptoms checklist, host-count bands or mitigation section. These fields are added by this app as 'other relevant information' under form note (iii). The symptom list below is defined by this app, not by CERT-In.",
+    "sections": [
+      {
+        "section": "Symptoms observed (app-defined list)",
+        "fields": [
+          {"key": "symptoms", "label": "Symptoms observed", "options": [
+            "Phishing email reported by users",
+            "Unusual login activity (odd hours, new location, impossible travel)",
+            "Unknown or newly created user accounts",
+            "Unexpected privilege or configuration changes",
+            "Security tool (AV/EDR/IDS) alerts",
+            "Unknown processes, services or scheduled tasks",
+            "Unexpected outbound network traffic / beaconing",
+            "Files encrypted or renamed / ransom note found",
+            "Website content altered",
+            "System slowdown, crashes or service unavailable",
+            "Logs deleted or tampered with",
+            "Organisation data seen outside the organisation",
+            "Suspicious mailbox rules or forwarding"
+          ]}
+        ]
+      },
+      {
+        "section": "Scale",
+        "fields": [
+          {"key": "hosts_band", "label": "Number of affected hosts", "options": ["1-10", "11-100", ">100"]}
+        ]
+      },
+      {
+        "section": "Response",
+        "fields": [
+          {"key": "actions_taken", "label": "Actions taken to mitigate"},
+          {"key": "iocs", "label": "Indicators of compromise (defanged)"},
+          {"key": "timeline", "label": "Timeline of events (IST)"}
+        ]
+      }
+    ]
+  }
+}
